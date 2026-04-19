@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Vanta</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #000000;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 12px 40px;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Logo */
+    .header {
+      text-align: center;
+      padding: 24px 0 16px;
+      border-bottom: 1px solid #2a2a2a;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      max-width: 200px;
+      width: 80%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+
+    /* Section tabs (filter) */
+    .section-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 0 16px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .section-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: #121212;
+      border: 1px solid #2a2a2a;
+      color: #ccc;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      background: #b84cff;
+      border-color: #b84cff;
+      color: white;
+    }
+    .tab-btn:hover {
+      background: #2a2a2a;
+    }
+
+    /* Items grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      background: #0d0d0d;
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid #2c2c2c;
+    }
+
+    .item-image {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #1a1a1a;
+      margin-bottom: 10px;
+    }
+
+    .item-name {
+      font-weight: 500;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .item-price {
+      color: #b0b0b0;
+      font-size: 0.9rem;
+    }
+
+    /* Admin lock button (floating) */
+    .admin-lock {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 48px;
+      height: 48px;
+      border-radius: 30px;
+      background: rgba(30, 30, 30, 0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid #444;
+      color: #ccc;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 500;
+      transition: all 0.2s;
+    }
+    .admin-lock:hover {
+      background: rgba(50, 50, 50, 0.8);
+    }
+
+    /* Admin panel (hidden by default) */
+    .admin-panel {
+      background: #0a0a0a;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin: 20px 0;
+      border: 1px solid #2e2e2e;
+      display: none;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .admin-header h3 {
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid #3f3f3f;
+      color: #bbb;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .admin-section {
+      margin-bottom: 28px;
+    }
+
+    .admin-section h4 {
+      margin-bottom: 12px;
+      font-weight: 400;
+      border-left: 3px solid #b84cff;
+      padding-left: 12px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .input-group input, .input-group select {
+      flex: 1 1 140px;
+      background: #0c0c0c;
+      border: 1px solid #333;
+      color: white;
+      padding: 10px 12px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+    }
+
+    .file-input-wrapper {
+      flex: 1 1 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      display: none;
+    }
+
+    .file-label {
+      background: #1a1a1a;
+      border: 1px solid #444;
+      color: #ccc;
+      padding: 10px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #b84cff;
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: 1px solid #b84cff;
+    }
+    .btn-primary:hover {
+      background: #9f3ce0;
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: #2a1a1a;
+      border: 1px solid #a33;
+      color: #ffaaaa;
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .section-list, .item-list-admin {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .section-list li, .item-list-admin li {
+      background: #121212;
+      margin-bottom: 8px;
+      padding: 8px 14px;
+      border-radius: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #2a2a2a;
+    }
+
+    /* Login Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      visibility: hidden;
+    }
+
+    .modal {
+      background: #121212;
+      padding: 28px 24px;
+      border-radius: 32px;
+      width: 90%;
+      max-width: 340px;
+      border: 1px solid #3a3a3a;
+      text-align: center;
+    }
+
+    .modal h3 { margin-bottom: 20px; font-weight: 400; }
+    .modal input {
+      width: 100%;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: #0e0e0e;
+      border: 1px solid #444;
+      border-radius: 40px;
+      color: white;
+    }
+    .modal button {
+      width: 100%;
+      padding: 12px;
+    }
+
+    .error-msg { color: #ff8080; font-size: 0.85rem; margin-top: 10px; }
+    .success-msg { color: #80ff80; font-size: 0.85rem; margin-top: 10px; }
+    .hidden { display: none !important; }
+    .text-muted { color: #888; font-size: 0.9rem; }
+    .upload-progress { margin-left: 8px; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <img class="logo" src="https://i.imgur.com/3SzRZ4C.jpeg" alt="Vanta Logo">
+  </div>
+
+  <!-- Section tabs (will be populated dynamically) -->
+  <div class="section-tabs" id="sectionTabs">
+    <button class="tab-btn active" data-section="all">All</button>
+  </div>
+
+  <!-- Public items grid -->
+  <div id="itemsGridContainer"></div>
+
+  <!-- Admin Panel (hidden until login) -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <h3>⚙️ Admin Panel</h3>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="admin-section">
+      <h4>➕ New Section</h4>
+      <div class="input-group">
+        <input type="text" id="newSectionName" placeholder="e.g., Rings">
+        <button class="btn-primary" id="addSectionBtn">Add Section</button>
+      </div>
+      <div id="sectionFeedback" class="text-muted" style="margin-bottom: 8px;"></div>
+      <ul class="section-list" id="sectionListAdmin"></ul>
+    </div>
+
+    <div class="admin-section">
+      <h4>➕ Add Item</h4>
+      <div class="input-group">
+        <input type="text" id="itemName" placeholder="Item name">
+        <input type="text" id="itemPrice" placeholder="Price (e.g. 12.99)">
+      </div>
+      <div class="input-group">
+        <div class="file-input-wrapper">
+          <label for="itemImageFile" class="file-label">📷 Choose Photo</label>
+          <input type="file" id="itemImageFile" accept="image/*">
+          <span id="uploadStatus" class="text-muted upload-progress"></span>
+        </div>
+      </div>
+      <div class="input-group">
+        <input type="text" id="itemImageUrl" placeholder="Or paste image URL">
+      </div>
+      <div class="input-group">
+        <select id="itemSectionSelect"></select>
+        <button class="btn-primary" id="addItemBtn">Add Item</button>
+      </div>
+      <div id="itemFeedback" class="text-muted" style="margin-bottom: 8px;"></div>
+      <h4 style="margin-top: 24px;">📦 Existing Items</h4>
+      <ul class="item-list-admin" id="itemListAdmin"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Floating admin lock -->
+<div class="admin-lock" id="adminLockBtn">🔒</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h3>Admin Access</h3>
+    <input type="text" id="usernameInput" placeholder="Username" value="">
+    <input type="password" id="passwordInput" placeholder="Password" value="">
+    <button class="btn-primary" id="loginSubmitBtn">Login</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+</div>
+
+<script type="module">
+  // ---------- 🔥 REPLACE WITH YOUR FIREBASE CONFIG ----------
+  const firebaseConfig ={
+  apiKey: "AIzaSyCgLW71EuuupYHFSTFEauZaxyI6vs70Ios",
+  authDomain: "vanta-f7411.firebaseapp.com",
+  projectId: "vanta-f7411",
+  storageBucket: "vanta-f7411.firebasestorage.app",
+  messagingSenderId: "9178364062",
+  appId: "1:9178364062:web:f539994671ff2d67d3e38f",
+  measurementId: "G-5NEV3Y0RTF"
+};
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    deleteDoc,
+    doc,
+    query,
+    orderBy
+  } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+  import {
+    getStorage,
+    ref,
+    uploadBytesResumable,
+    getDownloadURL
+  } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  const ADMIN_USER = "Rawa";
+  const ADMIN_PASS = "0503";
+
+  // DOM elements
+  const adminPanel = document.getElementById('adminPanel');
+  const adminLockBtn = document.getElementById('adminLockBtn');
+  const loginModal = document.getElementById('loginModal');
+  const loginSubmit = document.getElementById('loginSubmitBtn');
+  const usernameInput = document.getElementById('usernameInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const loginError = document.getElementById('loginError');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const sectionListAdmin = document.getElementById('sectionListAdmin');
+  const addSectionBtn = document.getElementById('addSectionBtn');
+  const newSectionName = document.getElementById('newSectionName');
+  const sectionFeedback = document.getElementById('sectionFeedback');
+
+  const itemSectionSelect = document.getElementById('itemSectionSelect');
+  const addItemBtn = document.getElementById('addItemBtn');
+  const itemName = document.getElementById('itemName');
+  const itemPrice = document.getElementById('itemPrice');
+  const itemImageUrl = document.getElementById('itemImageUrl');
+  const itemImageFile = document.getElementById('itemImageFile');
+  const uploadStatus = document.getElementById('uploadStatus');
+  const itemFeedback = document.getElementById('itemFeedback');
+  const itemListAdmin = document.getElementById('itemListAdmin');
+
+  const sectionTabs = document.getElementById('sectionTabs');
+  const itemsGridContainer = document.getElementById('itemsGridContainer');
+
+  let uploadedImageUrl = '';
+  let allItems = [];
+  let allSections = [];
+  let currentFilter = 'all';
+
+  // ---------- Authentication ----------
+  function checkLoginStatus() {
+    const loggedIn = sessionStorage.getItem('adminLoggedIn') === 'true';
+    if (loggedIn) {
+      adminPanel.style.display = 'block';
+      loadSectionsForAdmin();
+      loadItemsForAdmin();
+      loadSectionsIntoSelect();
+    } else {
+      adminPanel.style.display = 'none';
+    }
+  }
+
+  adminLockBtn.addEventListener('click', () => {
+    loginModal.style.visibility = 'visible';
+    usernameInput.value = '';
+    passwordInput.value = '';
+    loginError.textContent = '';
+  });
+
+  loginSubmit.addEventListener('click', () => {
+    if (usernameInput.value.trim() === ADMIN_USER && passwordInput.value === ADMIN_PASS) {
+      sessionStorage.setItem('adminLoggedIn', 'true');
+      loginModal.style.visibility = 'hidden';
+      checkLoginStatus();
+      loadAllData();
+    } else {
+      loginError.textContent = 'Invalid credentials';
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    sessionStorage.removeItem('adminLoggedIn');
+    checkLoginStatus();
+    loadAllData();
+  });
+
+  loginModal.addEventListener('click', (e) => {
+    if (e.target === loginModal) loginModal.style.visibility = 'hidden';
+  });
+
+  // ---------- Data loading ----------
+  async function loadAllData() {
+    await loadSectionsAndItems();
+    renderTabsAndItems();
+  }
+
+  async function loadSectionsAndItems() {
+    try {
+      const sectionsSnap = await getDocs(query(collection(db, "sections"), orderBy("name")));
+      allSections = [];
+      sectionsSnap.forEach(doc => allSections.push({ id: doc.id, ...doc.data() }));
+
+      const itemsSnap = await getDocs(collection(db, "items"));
+      allItems = [];
+      itemsSnap.forEach(doc => allItems.push({ id: doc.id, ...doc.data() }));
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  function renderTabsAndItems() {
+    // Build tabs
+    let tabsHtml = `<button class="tab-btn ${currentFilter === 'all' ? 'active' : ''}" data-section="all">All</button>`;
+    allSections.forEach(section => {
+      tabsHtml += `<button class="tab-btn ${currentFilter === section.id ? 'active' : ''}" data-section="${section.id}">${section.name}</button>`;
+    });
+    sectionTabs.innerHTML = tabsHtml;
+
+    // Attach tab listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.section;
+        renderTabsAndItems();
+      });
+    });
+
+    // Filter items
+    let filteredItems = allItems;
+    if (currentFilter !== 'all') {
+      filteredItems = allItems.filter(item => item.sectionId === currentFilter);
+    }
+
+    // Sort by price descending (convert price string to number)
+    filteredItems.sort((a, b) => {
+      const priceA = parseFloat(a.price.replace(/[^0-9.]/g, '')) || 0;
+      const priceB = parseFloat(b.price.replace(/[^0-9.]/g, '')) || 0;
+      return priceB - priceA;
+    });
+
+    // Render grid
+    if (filteredItems.length === 0) {
+      itemsGridContainer.innerHTML = '<p class="text-muted" style="text-align:center; margin-top:40px;">No items in this section.</p>';
+      return;
+    }
+
+    let gridHtml = '<div class="items-grid">';
+    filteredItems.forEach(item => {
+      const imgSrc = item.imageUrl || 'https://via.placeholder.com/300/1a1a1a/ccc?text=No+Image';
+      gridHtml += `
+        <div class="item-card">
+          <img class="item-image" src="${imgSrc}" alt="${item.name}" loading="lazy" 
+               onerror="this.src='https://via.placeholder.com/300/1a1a1a/ccc?text=No+Image'">
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">${item.price}</div>
+        </div>
+      `;
+    });
+    gridHtml += '</div>';
+    itemsGridContainer.innerHTML = gridHtml;
+  }
+
+  // ---------- Admin functions (same as before) ----------
+  async function loadSectionsForAdmin() {
+    try {
+      const q = query(collection(db, "sections"), orderBy("name"));
+      const snapshot = await getDocs(q);
+      sectionListAdmin.innerHTML = '';
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const li = document.createElement('li');
+        li.innerHTML = `${data.name} 
+          <button class="btn-danger" data-id="${docSnap.id}">Delete</button>`;
+        li.querySelector('button').addEventListener('click', async () => {
+          if (confirm(`Delete section "${data.name}"?`)) {
+            await deleteDoc(doc(db, "sections", docSnap.id));
+            loadSectionsForAdmin();
+            loadSectionsIntoSelect();
+            loadAllData();
+            loadItemsForAdmin();
+          }
+        });
+        sectionListAdmin.appendChild(li);
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  async function loadSectionsIntoSelect() {
+    const snapshot = await getDocs(collection(db, "sections"));
+    itemSectionSelect.innerHTML = '<option value="">-- Select section --</option>';
+    snapshot.forEach((doc) => {
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      opt.textContent = doc.data().name;
+      itemSectionSelect.appendChild(opt);
+    });
+  }
+
+  async function loadItemsForAdmin() {
+    const itemsSnap = await getDocs(collection(db, "items"));
+    const sectionsMap = new Map();
+    const secSnap = await getDocs(collection(db, "sections"));
+    secSnap.forEach((d) => sectionsMap.set(d.id, d.data().name));
+
+    itemListAdmin.innerHTML = '';
+    itemsSnap.forEach((docSnap) => {
+      const item = docSnap.data();
+      const sectionName = sectionsMap.get(item.sectionId) || 'Unknown';
+      const li = document.createElement('li');
+      li.innerHTML = `<span><strong>${item.name}</strong> (${sectionName}) - ${item.price || '—'}</span>
+        <button class="btn-danger" data-id="${docSnap.id}">Delete</button>`;
+      li.querySelector('button').addEventListener('click', async () => {
+        await deleteDoc(doc(db, "items", docSnap.id));
+        loadItemsForAdmin();
+        loadAllData();
+      });
+      itemListAdmin.appendChild(li);
+    });
+  }
+
+  addSectionBtn.addEventListener('click', async () => {
+    const name = newSectionName.value.trim();
+    if (!name) {
+      sectionFeedback.textContent = '⚠️ Enter a section name.';
+      return;
+    }
+    addSectionBtn.disabled = true;
+    sectionFeedback.textContent = '⏳ Adding...';
+    try {
+      await addDoc(collection(db, "sections"), { name });
+      newSectionName.value = '';
+      sectionFeedback.textContent = '✅ Section added!';
+      await loadSectionsForAdmin();
+      await loadSectionsIntoSelect();
+      await loadAllData();
+    } catch (error) {
+      sectionFeedback.textContent = '❌ Failed: ' + error.message;
+    } finally {
+      addSectionBtn.disabled = false;
+      setTimeout(() => sectionFeedback.textContent = '', 3000);
+    }
+  });
+
+  itemImageFile.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    itemImageUrl.value = '';
+    uploadStatus.textContent = 'Uploading...';
+    const storageRef = ref(storage, `items/${Date.now()}_${file.name}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
+    uploadTask.on('state_changed',
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        uploadStatus.textContent = `Uploading ${Math.round(progress)}%`;
+      },
+      (error) => {
+        console.error(error);
+        uploadStatus.textContent = 'Upload failed';
+        itemFeedback.textContent = '❌ Image upload failed.';
+      },
+      async () => {
+        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+        uploadedImageUrl = downloadURL;
+        uploadStatus.textContent = '✅ Uploaded!';
+        itemFeedback.textContent = 'Image ready.';
+      }
+    );
+  });
+
+  addItemBtn.addEventListener('click', async () => {
+    const name = itemName.value.trim();
+    const price = itemPrice.value.trim();
+    const urlFromInput = itemImageUrl.value.trim();
+    const sectionId = itemSectionSelect.value;
+    
+    if (!name || !sectionId) {
+      itemFeedback.textContent = '⚠️ Item name and section required.';
+      return;
+    }
+    
+    let finalImageUrl = uploadedImageUrl || urlFromInput || '';
+    
+    addItemBtn.disabled = true;
+    itemFeedback.textContent = '⏳ Adding item...';
+    try {
+      await addDoc(collection(db, "items"), {
+        name,
+        price: price || '—',
+        imageUrl: finalImageUrl,
+        sectionId
+      });
+      itemName.value = '';
+      itemPrice.value = '';
+      itemImageUrl.value = '';
+      itemImageFile.value = '';
+      uploadedImageUrl = '';
+      uploadStatus.textContent = '';
+      itemFeedback.textContent = '✅ Item added!';
+      await loadItemsForAdmin();
+      await loadAllData();
+    } catch (error) {
+      itemFeedback.textContent = '❌ Failed: ' + error.message;
+    } finally {
+      addItemBtn.disabled = false;
+      setTimeout(() => itemFeedback.textContent = '', 3000);
+    }
+  });
+
+  // Initial load
+  checkLoginStatus();
+  loadAllData();
+</script>
+</body>
+</html>
